@@ -290,20 +290,27 @@ function chip(c,label){if(!c)return'';const k=CM[c];const other=c in OTHER_INDEX
 function seqLabel(pos){const c=S.seq[pos];const tot=S.seq.filter(x=>x===c).length;if(tot<2)return c==='X'?'✕':c;
   const n=S.seq.slice(0,pos).filter(x=>x===c).length;return (c==='X'?'✕':c)+'('+(n+1)+')';}
 
+/* 畫筆按鈕：班別、假別、框線、年度四組共用 */
+function makeBrush(html,pressed,onPick,attrs){
+  const b=document.createElement('button');b.type='button';b.className='brush';b.innerHTML=html;
+  Object.entries(attrs||{}).forEach(([k,v])=>b.setAttribute(k,v));
+  b.setAttribute('aria-pressed',pressed);b.onclick=onPick;return b;
+}
+// 假別、年度畫筆的色塊：電腦顯示色塊＋全名，手機顯示縮寫
+const leaveSwatch=(t,n)=>'<span class="yd t-'+t+' yd-sw lf" aria-hidden="true"></span><span class="txt lf">'+esc(n)+'</span><span class="yd t-'+t+' ls" aria-hidden="true">'+esc(ABBR[t])+'</span>';
+function clearBrushes(g){g.querySelectorAll('button').forEach(b=>b.remove());return g;}
+function pickBrush(k){brush=k;renderBrushes();}
 function renderBrushes(){
-  const g=$('brushes');g.querySelectorAll('button').forEach(b=>b.remove());
-  const items=CODES.map(c=>({k:c.k,html:chip(c.k)})).concat([{k:'erase',html:'<span class="txt">清除</span>'},{k:'select',html:'<span class="txt">選取</span>'}]);
-  items.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='brush';b.innerHTML=it.html;
-    b.setAttribute('aria-pressed',brush===it.k);b.title=it.k==='erase'?'清除格子':it.k==='select'?'只選取，不修改（貼上用）':'畫筆：'+it.k;
-    b.onclick=()=>{brush=it.k;renderBrushes();};g.appendChild(b);});
-  const lg=$('lbrushes');lg.querySelectorAll('button').forEach(b=>b.remove());
-  LEAVES.filter(l=>l.t!=='work').forEach(l=>{const b=document.createElement('button');b.type='button';b.className='brush';
-    b.innerHTML='<span class="yd t-'+l.t+' yd-sw lf" aria-hidden="true"></span><span class="txt lf">'+esc(l.n)+'</span><span class="yd t-'+l.t+' ls" aria-hidden="true">'+esc(ABBR[l.t])+'</span>';b.setAttribute('aria-label',l.n);
-    b.setAttribute('aria-pressed',brush===l.k);b.title='畫筆：'+l.n;
-    b.onclick=()=>{brush=l.k;renderBrushes();};lg.appendChild(b);});
-  [['F:r','r','紅框'],['F:k','k','黑框']].forEach(([k,c,n])=>{const b=document.createElement('button');b.type='button';b.className='brush frame-brush';
-    b.innerHTML='<span class="fsw '+c+'" aria-hidden="true"></span><span class="txt lf">'+n+'</span>';b.setAttribute('aria-label',n+'（鎖定時也能標記）');b.title=n+'：點格子加上或取消，鎖定時也能用';
-    b.setAttribute('aria-pressed',brush===k);b.onclick=()=>{if(!isFrame(brush))brushBeforeFrame=brush;brush=k;renderBrushes();};lg.appendChild(b);});
+  const g=clearBrushes($('brushes'));
+  CODES.map(c=>({k:c.k,html:chip(c.k),title:'畫筆：'+c.k}))
+    .concat([{k:'erase',html:'<span class="txt">清除</span>',title:'清除格子'},{k:'select',html:'<span class="txt">選取</span>',title:'只選取，不修改（貼上用）'}])
+    .forEach(it=>g.appendChild(makeBrush(it.html,brush===it.k,()=>pickBrush(it.k),{title:it.title})));
+  const lg=clearBrushes($('lbrushes'));
+  LEAVES.filter(l=>l.t!=='work').forEach(l=>lg.appendChild(makeBrush(leaveSwatch(l.t,l.n),brush===l.k,()=>pickBrush(l.k),{'aria-label':l.n,title:'畫筆：'+l.n})));
+  [['F:r','r','紅框'],['F:k','k','黑框']].forEach(([k,c,n])=>{
+    const b=makeBrush('<span class="fsw '+c+'" aria-hidden="true"></span><span class="txt lf">'+n+'</span>',brush===k,
+      ()=>{if(!isFrame(brush))brushBeforeFrame=brush;pickBrush(k);},{'aria-label':n+'（鎖定時也能標記）',title:n+'：點格子加上或取消，鎖定時也能用'});
+    b.classList.add('frame-brush');lg.appendChild(b);});
 }
 
 /* ---------- 月班表：表頭、每日一列、表尾分開組裝 ---------- */
@@ -553,10 +560,9 @@ function yType(y,m,d){
   if(c)return{t:LM[c]?LM[c].t:'work',auto:true,label:(c in OTHER_INDEX)?getOL(S.me,d,ym(y,m)):null};return{t:'',auto:false};
 }
 function renderYBrushes(){
-  const g=$('ybrushes');g.querySelectorAll('button').forEach(b=>b.remove());
-  YT.filter(t=>t.k!=='work').concat([{k:'auto',n:'自動'}]).forEach(t=>{const b=document.createElement('button');b.type='button';b.className='brush';
-    b.innerHTML=t.k==='auto'?'<span class="txt">自動</span>':'<span class="yd t-'+t.k+' yd-sw lf" aria-hidden="true"></span><span class="txt lf">'+esc(t.n)+'</span><span class="yd t-'+t.k+' ls" aria-hidden="true">'+esc(ABBR[t.k])+'</span>';if(t.k!=='auto'){b.setAttribute('aria-label',t.n);b.title=t.n;}
-    b.setAttribute('aria-pressed',ybrush===t.k);b.onclick=()=>{ybrush=t.k;renderYBrushes();};g.appendChild(b);});
+  const g=clearBrushes($('ybrushes'));
+  YT.filter(t=>t.k!=='work').concat([{k:'auto',n:'自動'}]).forEach(t=>{const auto=t.k==='auto';
+    g.appendChild(makeBrush(auto?'<span class="txt">自動</span>':leaveSwatch(t.k,t.n),ybrush===t.k,()=>{ybrush=t.k;renderYBrushes();},auto?{}:{'aria-label':t.n,title:t.n}));});
 }
 function renderYearSel(){$('meSel').innerHTML=S.people.map((n,p)=>'<option value="'+p+'"'+(p===S.me?' selected':'')+'>'+esc(n)+'</option>').join('');}
 function setMe(v){S.me=v;writeStorage(ME_KEY,String(v));renderYearSel();renderYear();renderRoster();}
