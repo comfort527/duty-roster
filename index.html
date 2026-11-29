@@ -263,11 +263,14 @@ let tt;
 function toast(msg,withUndo){
   const el=$('toast');el.innerHTML='<span>'+esc(msg)+'</span>'+(withUndo&&undo?'<button type="button" id="undoBtn">復原</button>':'');
   el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,5000);
-  const u=$('undoBtn');if(u)u.onclick=()=>{S.notes=S.notes||{};Object.entries(undo).forEach(([k,v])=>{if(v.r==null)delete S.roster[k];else S.roster[k]=JSON.parse(v.r);const ns=JSON.parse(v.n);NOTE_COLS.forEach((c,i)=>{S[c.k]=S[c.k]||{};if(ns[i]==null)delete S[c.k][k];else S[c.k][k]=ns[i];});S.frames=S.frames||{};if(v.f==null)delete S.frames[k];else S.frames[k]=JSON.parse(v.f);S.otherLabels=S.otherLabels||{};if(v.o==null)delete S.otherLabels[k];else S.otherLabels[k]=JSON.parse(v.o);});undo=null;save();renderRoster();renderYear();el.hidden=true;};
+  const u=$('undoBtn');if(u)u.onclick=()=>{restoreUndo();save();renderRoster();renderYear();el.hidden=true;};
 }
 const fillCount=()=>Math.min(24,Math.max(1,parseInt(S.fillMonths,10)||4));
 function span(){const a=[];for(let i=0;i<fillCount();i++){let m=cur.m+i,y=cur.y;while(m>12){m-=12;y++;}a.push([y,m]);}return a;}
-function snap(list){undo={};(list||[[cur.y,cur.m]]).forEach(([y,m])=>{const k=ym(y,m);undo[k]={r:S.roster[k]?JSON.stringify(S.roster[k]):null,n:JSON.stringify(NOTE_COLS.map(c=>(S[c.k]||{})[k]||null)),f:S.frames&&S.frames[k]?JSON.stringify(S.frames[k]):null,o:S.otherLabels&&S.otherLabels[k]?JSON.stringify(S.otherLabels[k]):null};});}
+// 每月資料：快照、復原、清空本月都照這份清單處理（新增每月資料種類時只要加在這裡）
+const MONTH_DATA=['roster',...NOTE_COLS.map(c=>c.k),'frames','otherLabels'];
+function snap(list){undo={};(list||[[cur.y,cur.m]]).forEach(([y,m])=>{const k=ym(y,m);undo[k]=Object.fromEntries(MONTH_DATA.map(b=>[b,JSON.stringify(S[b]?.[k]??null)]));});}
+function restoreUndo(){Object.entries(undo).forEach(([k,saved])=>MONTH_DATA.forEach(b=>{const v=JSON.parse(saved[b]);S[b]=S[b]||{};if(v==null)delete S[b][k];else S[b][k]=v;}));undo=null;}
 /* 紅框／黑框標記：獨立於班別，鎖定時也能用 */
 const isFrame=b=>typeof b==='string'&&b.startsWith('F:');
 const getF=(p,d)=>(((S.frames||{})[ym(cur.y,cur.m)]||{})[p]||{})[d]||'';
@@ -460,7 +463,8 @@ function spanLabel(){const a=span();const f=([y,m])=>m+'月';return f(a[0])+'～
 $('fillN').value=fillCount();
 $('fillN').addEventListener('change',e=>{S.fillMonths=fillCount.call(null,S.fillMonths=e.target.value);e.target.value=S.fillMonths;save();});
 $('fillBtn').onclick=()=>{const a=span();snap(a);let k=0;S.people.forEach((_,p)=>{if(S.offsets[p]!=null){a.forEach(([y,m])=>fillPerson(p,y,m));k++;}});save();renderRoster();renderYear();toast('已依輪序填入 '+spanLabel()+'，共 '+k+' 人（「手動」的人不變）',true);};
-$('clearBtn').onclick=()=>{snap();const k=ym(cur.y,cur.m);S.roster[k]={};NOTE_COLS.forEach(c=>{if(S[c.k])delete S[c.k][k];});if(S.frames)delete S.frames[k];if(S.otherLabels)delete S.otherLabels[k];save();renderRoster();renderYear();toast('已清空本月班表、註記與框線',true);};
+$('clearBtn').onclick=()=>{snap();const k=ym(cur.y,cur.m);MONTH_DATA.forEach(b=>{if(S[b])delete S[b][k];});S.roster[k]={};save();  // 保留空的本月班表，重新整理時仍停在本月
+  renderRoster();renderYear();toast('已清空本月班表、註記與框線',true);};
 $('prevM').onclick=()=>{cur.m--;if(cur.m<1){cur.m=12;cur.y--;}lastCell=null;renderRoster();};
 $('nextM').onclick=()=>{cur.m++;if(cur.m>12){cur.m=1;cur.y++;}lastCell=null;renderRoster();};
 /* 手機：從螢幕左邊緣往右滑回上個月、右邊緣往左滑到下個月，表格跟著手指走 */
