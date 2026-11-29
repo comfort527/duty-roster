@@ -13,8 +13,8 @@
       "auto"
     ]
   },
-  "background_color": "#edf1ee",
-  "theme_color": "#edf1ee",
+  "background_color": "#f1ece0",
+  "theme_color": "#f1ece0",
   "icons": [
     {
       "src": "assets/icons/icon-192.png?v=20261115",
