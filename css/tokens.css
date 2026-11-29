@@ -1,4 +1,4 @@
-/* 設計變數：顏色、字型、陰影。淺色為預設，深色模式同時支援系統設定與手動切換 */
+/* 設計變數：顏色、字型、陰影。淺色為預設，深色模式跟著系統設定 */
 :root{
   --bg:#edf1ee; --surface:#fbfcfb; --ink:#15201a; --muted:#59685f; --line:#d4ddd7; --line-strong:#a9b7af;
   --accent:#1d6b47; --accent-ink:#ffffff; --accent-soft:#dcece3;
@@ -22,7 +22,7 @@
   --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --font-data:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+@media (prefers-color-scheme: dark){ :root{
   --bg:#0e1411; --surface:#151d19; --ink:#e4ebe6; --muted:#90a097; --line:#25312b; --line-strong:#3b4942;
   --accent:#55c08a; --accent-ink:#0b1410; --accent-soft:#18301f;
   --wk-ink:#f1a957; --wk-bg:#2c2216; --wk-row:#19170f;
@@ -35,16 +35,3 @@
   --today:#f2c14e; --sel:#6ea2ff; --focus-col:#36321a; --note1:#172433; --note2:#2a2415; color-scheme:dark;
   --glass-bg:rgb(21 29 25 / .7); --glass-line:rgb(255 255 255 / .1); --shadow-float:0 10px 30px rgb(0 0 0 / .5),0 1px 4px rgb(0 0 0 / .3);
 }}
-:root[data-theme="dark"]{
-  --bg:#0e1411; --surface:#151d19; --ink:#e4ebe6; --muted:#90a097; --line:#25312b; --line-strong:#3b4942;
-  --accent:#55c08a; --accent-ink:#0b1410; --accent-soft:#18301f;
-  --wk-ink:#f1a957; --wk-bg:#2c2216; --wk-row:#19170f;
-  --alert:#ff7f70; --alert-soft:#3a1c18;
-  --duty-bg:#e4ebe6; --duty-ink:#0e1411;
-  --p1-bg:#1c2b43; --p1-ink:#9fc2f6; --p2-bg:#2a2140; --p2-ink:#cbb5f3;
-  --t3-bg:#163432; --t3-ink:#88d7cf; --n-bg:#212b26; --n-ink:#c3cec8; --off-cell:#1f4630;
-  --y-rest:#2f8a57; --y-comp:#7d8a3a; --y-stop:#c06aab; --y-other:#2a8cbb; --y-train:#4b5660;
-  --y-work:#d6dfda; --y-work-ink:#101713; --y-none:#1b2420; --y-none-ink:#56645c; --y-on-ink:#ffffff;
-  --today:#f2c14e; --sel:#6ea2ff; --focus-col:#36321a; --note1:#172433; --note2:#2a2415; color-scheme:dark;
-  --glass-bg:rgb(21 29 25 / .7); --glass-line:rgb(255 255 255 / .1); --shadow-float:0 10px 30px rgb(0 0 0 / .5),0 1px 4px rgb(0 0 0 / .3);
-}

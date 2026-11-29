@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK:wght@700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <!-- 修改任何 CSS 檔後請更新 ?v= 版本號，讓瀏覽器重新抓新樣式 -->
-<link rel="stylesheet" href="css/tokens.css?v=20261125">
-<link rel="stylesheet" href="css/base.css?v=20261125">
-<link rel="stylesheet" href="css/components.css?v=20261125">
+<link rel="stylesheet" href="css/tokens.css?v=20261129">
+<link rel="stylesheet" href="css/base.css?v=20261129">
+<link rel="stylesheet" href="css/components.css?v=20261129">
 </head>
 <body>
 
@@ -131,12 +131,12 @@ let onSaved=null;
 const WD=['一','二','三','四','五','六','日'];
 const MN=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
 const CODES=[
-  {k:'值',cls:'k-duty',d:'值班'},
-  {k:'1',cls:'k-p1',d:''},
-  {k:'2',cls:'k-p2',d:''},
-  {k:'3',cls:'k-t3',d:''},
-  {k:'〇',cls:'',d:''},
-  {k:'X',cls:'k-off',d:'休假'}
+  {k:'值',cls:'k-duty'},
+  {k:'1',cls:'k-p1'},
+  {k:'2',cls:'k-p2'},
+  {k:'3',cls:'k-t3'},
+  {k:'〇',cls:''},
+  {k:'X',cls:'k-off'}
 ];
 const CM=Object.fromEntries(CODES.map(c=>[c.k,c]));
 const LEAVES=[
@@ -148,7 +148,7 @@ const LEAVES=[
   {k:'國外',n:'國外專案',t:'train',cls:'k-train',away:true},
   {k:'上班',n:'上班',t:'work',cls:'k-work'}
 ];
-LEAVES.forEach(l=>{if(!CM[l.k])CM[l.k]={k:l.k,cls:l.cls,d:l.n};});
+LEAVES.forEach(l=>{if(!CM[l.k])CM[l.k]={k:l.k,cls:l.cls};});
 const LM=Object.fromEntries(LEAVES.map(l=>[l.k,l]));
 const ABBR={rest:'休',comp:'補',other:'其',other2:'自',stop:'停',train:'專',work:'無'};
 const OTHER_INDEX={'其他':0,'其他2':1}; // 兩個可自訂的其他假
@@ -359,9 +359,9 @@ function renderRoster(){
 }
 function updStats(){
   const n=dim(cur.y,cur.m);
-  const fd=S.people.map(()=>0),fo=S.people.map(()=>0);
+  const fo=S.people.map(()=>0);
   for(let d=1;d<=n;d++){
-    S.people.forEach((_,p)=>{const c=getC(p,d);if(c==='值')fd[p]++;if(isOff(c))fo[p]++;});
+    S.people.forEach((_,p)=>{if(isOff(getC(p,d)))fo[p]++;});
   }
   S.people.forEach((_,p)=>{$('fo-'+p).textContent=fo[p];});
   renderWeekStrip();
@@ -702,7 +702,7 @@ function renderOtherSwatches(i,c){
 }
 function applyOneOther(i){
   const o=OTHER_TYPES[i],n=otherName(i),c=otherColor(i);
-  LM[o.code].n=n;CM[o.code].d=n;ABBR[o.t]=otherCell(i).slice(0,1);  // 年度表名稱固定為「其他假 1／2」
+  LM[o.code].n=n;ABBR[o.t]=otherCell(i).slice(0,1);  // 年度表名稱固定為「其他假 1／2」
   document.documentElement.style.setProperty('--y-'+o.t,c);document.documentElement.style.setProperty('--y-'+o.t+'-ink',inkFor(c));
   const inp=$(o.ids.name);if(document.activeElement!==inp)inp.value=otherCfg(i).name||'';
   renderOtherSwatches(i,c);

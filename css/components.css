@@ -70,9 +70,6 @@ main{padding-block:18px 64px;display:grid;gap:16px}
 /* summary chips */
 .sum{display:flex;flex-wrap:wrap;gap:8px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px}
-.pill .n{font-family:var(--font-data);font-weight:600;font-size:15px}
-.pill.ok{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:var(--accent-soft)}
-.pill.bad{border-color:color-mix(in srgb,var(--alert) 50%,transparent);background:var(--alert-soft);color:var(--alert)}
 .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
 
 /* roster grid */
