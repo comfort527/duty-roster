@@ -280,7 +280,8 @@ td.cell.sel{box-shadow:inset 0 0 0 2px var(--sel)}
   html.view-tools .view-roster{display:none}
   html:not(.view-tools) aside.panel{display:none}
   .panel-head,.opsbar{display:none}
-  .roster .hn{display:none}
+  /* 手機日期欄窄：假日名稱改小字，四個字一行，較長的（例如「和平紀念日補假」）自動折行 */
+  .roster .hn{font-size:8px;letter-spacing:-.04em;max-width:none;margin-bottom:1px;white-space:normal;word-break:break-all;line-height:1.05}
 
   .lockbtn .txt{display:none}
   main{padding-block:12px calc(20px + env(safe-area-inset-bottom,0px));gap:12px}
