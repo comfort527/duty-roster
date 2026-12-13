@@ -94,7 +94,13 @@ table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-num
 td.cell{width:60px;min-width:56px;height:28px;cursor:pointer;user-select:none;-webkit-user-select:none}
 /* 當班：左幹部、右座官，純文字；右側粗線與人員欄分開 */
 .roster .c-duty{width:1%;padding:0 6px;text-align:center;white-space:nowrap;font-size:13px;letter-spacing:.06em;border-right:2px solid var(--line-strong)}
-.roster thead th.c-duty{font-size:12px;font-weight:700;color:var(--ink)}
+.roster thead th.c-duty{font-size:13px;font-weight:700;color:var(--ink)}
+/* 表頭「當班」與姓名同高：字的高度比照姓名格，下方留出輪序選單的高度（選單隱藏時一起隱藏） */
+.duty-head{display:flex;align-items:center;justify-content:center;height:25px;margin-bottom:6px}
+.duty-head__pad{display:block;height:26px}
+.duty-mark{display:inline-block;padding:0 2px;margin:0 1px;border:1px solid;border-radius:4px;line-height:1.35;letter-spacing:0}
+.duty-mark--on{background:var(--duty-on-bg);border-color:var(--duty-on-line)}
+.duty-mark--off{background:var(--duty-off-bg);border-color:var(--duty-off-line)}
 .is-editing .roster td.c-duty{cursor:pointer;user-select:none;-webkit-user-select:none}
 .brush .duty-brush{font-size:13px;font-weight:700;color:var(--ink)}
 /* 聚焦某人：該欄淡黃底（休假格仍為綠色），其他人的班變淡 */
@@ -321,9 +327,13 @@ td.cell.sel{box-shadow:inset 0 0 0 2px var(--sel)}
   .tools--roster,.tools--year{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);margin-inline:-16px;padding:8px 16px 6px;box-shadow:0 1px 0 var(--line)}
   .roster .c-date{width:36px;padding:0 2px}
   .roster tfoot th,.roster tfoot td{bottom:env(safe-area-inset-bottom,0px)}
-  .roster thead th:not(.c-date):not(.c-note):not(.c-duty){width:37.5px}
-  .roster .c-duty{width:26px;padding:0;font-size:11px;letter-spacing:-.04em}
-  .roster thead th.c-duty{font-size:10px;letter-spacing:-.05em}
+  .roster thead th:not(.c-date):not(.c-note):not(.c-duty){width:37.25px}
+  .roster .c-duty{width:28px;padding:0;font-size:11px;letter-spacing:-.04em}
+  .roster thead th.c-duty{font-size:10px;letter-spacing:-.05em;padding-left:0;padding-right:0}
+  .duty-head{height:22px;margin-bottom:4px}
+  .duty-head__pad{height:24px}
+  .is-locked .roster .duty-head__pad{display:none}
+  .duty-mark{padding:0;margin:0;border-radius:3px;line-height:1.3}
   .c-note{min-width:0;cursor:pointer}
   .roster thead .c-note{font-size:11px;white-space:normal;line-height:1.2;padding:6px 1px 4px}
   .roster[data-nv="0"] .c-note:not(.n0),.roster[data-nv="1"] .c-note:not(.n1),.roster[data-nv="2"] .c-note:not(.n2){display:none}
