@@ -26,7 +26,7 @@
 .roster .hn{display:block;font-size:9px;line-height:1.1;color:var(--alert);max-width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px}
 .yd.hol::before{content:"";position:absolute;left:1px;top:1px;border-top:6px solid var(--alert);border-right:6px solid transparent;border-top-left-radius:2px}
 .lockbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.is-locked .brushbar__group--shift,.is-locked .brushbar__group--year,.is-locked .brushbar__group--leave .brush:not(.frame-brush){display:none}
+.is-locked .brushbar__group--shift,.is-locked .brushbar__group--year,.is-locked .brushbar__group--duty,.is-locked .brushbar__group--leave .brush:not(.frame-brush){display:none}
 td.cell.f-r{outline:2.5px solid var(--alert);outline-offset:-3px}
 td.cell.f-k{outline:2.5px solid var(--ink);outline-offset:-3px}
 .fsw{display:inline-block;width:22px;height:18px;border-radius:3px;border:2.5px solid var(--ink);background:transparent}
@@ -92,6 +92,11 @@ table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-num
 .roster tr.week-end th,.roster tr.week-end td{border-bottom:2px solid var(--line-strong)}
 .roster tr.today th.c-date{box-shadow:inset 0 0 0 2px var(--alert)}
 td.cell{width:60px;min-width:56px;height:28px;cursor:pointer;user-select:none;-webkit-user-select:none}
+/* 當班：左幹部、右座官，純文字；右側粗線與人員欄分開 */
+.roster .c-duty{width:1%;padding:0 6px;text-align:center;white-space:nowrap;font-size:13px;letter-spacing:.06em;border-right:2px solid var(--line-strong)}
+.roster thead th.c-duty{font-size:12px;font-weight:700;color:var(--ink)}
+.is-editing .roster td.c-duty{cursor:pointer;user-select:none;-webkit-user-select:none}
+.brush .duty-brush{font-size:13px;font-weight:700;color:var(--ink)}
 /* 聚焦某人：該欄淡黃底（休假格仍為綠色），其他人的班變淡 */
 .roster tr td.cell.is-focus{background:var(--focus-col)}
 .roster thead th.is-focus{background:var(--focus-col)}
@@ -314,7 +319,9 @@ td.cell.sel{box-shadow:inset 0 0 0 2px var(--sel)}
   .tools--roster,.tools--year{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);margin-inline:-16px;padding:8px 16px 6px;box-shadow:0 1px 0 var(--line)}
   .roster .c-date{width:36px;padding:0 2px}
   .roster tfoot th,.roster tfoot td{bottom:env(safe-area-inset-bottom,0px)}
-  .roster thead th:not(.c-date):not(.c-note){width:40.5px}
+  .roster thead th:not(.c-date):not(.c-note):not(.c-duty){width:37.5px}
+  .roster .c-duty{width:26px;padding:0;font-size:11px;letter-spacing:-.04em}
+  .roster thead th.c-duty{font-size:10px;letter-spacing:-.05em}
   .c-note{min-width:0;cursor:pointer}
   .roster thead .c-note{font-size:11px;white-space:normal;line-height:1.2;padding:6px 1px 4px}
   .roster[data-nv="0"] .c-note:not(.n0),.roster[data-nv="1"] .c-note:not(.n1),.roster[data-nv="2"] .c-note:not(.n2){display:none}

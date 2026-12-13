@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK:wght@700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <!-- 修改任何 CSS 檔後請更新 ?v= 版本號，讓瀏覽器重新抓新樣式 -->
-<link rel="stylesheet" href="css/tokens.css?v=20261205">
-<link rel="stylesheet" href="css/base.css?v=20261205">
-<link rel="stylesheet" href="css/components.css?v=20261205">
+<link rel="stylesheet" href="css/tokens.css?v=20261213">
+<link rel="stylesheet" href="css/base.css?v=20261213">
+<link rel="stylesheet" href="css/components.css?v=20261213">
 </head>
 <body>
 
@@ -46,6 +46,7 @@
         <div class="brushbar">
           <div class="group brushbar__group--shift" id="brushes" role="toolbar" aria-label="班別畫筆"><span class="glabel">班別</span></div>
           <div class="group brushbar__group--leave" id="lbrushes" role="toolbar" aria-label="假別畫筆"><span class="glabel">假別</span></div>
+          <div class="group brushbar__group--duty" data-js="duty-brushes" role="toolbar" aria-label="當班畫筆"><span class="glabel">當班</span></div>
           <div class="group opsbar" id="opsBar"><button class="btn" id="seqBtn" type="button">設定</button></div>
         </div>
       </div>
@@ -268,7 +269,7 @@ function toast(msg,withUndo){
 const fillCount=()=>Math.min(24,Math.max(1,parseInt(S.fillMonths,10)||4));
 function span(){const a=[];for(let i=0;i<fillCount();i++){let m=cur.m+i,y=cur.y;while(m>12){m-=12;y++;}a.push([y,m]);}return a;}
 // 每月資料：快照、復原、清空本月都照這份清單處理（新增每月資料種類時只要加在這裡）
-const MONTH_DATA=['roster',...NOTE_COLS.map(c=>c.k),'frames','otherLabels'];
+const MONTH_DATA=['roster',...NOTE_COLS.map(c=>c.k),'frames','otherLabels','dutyCadre','dutySeat'];
 function snap(list){undo={};(list||[[cur.y,cur.m]]).forEach(([y,m])=>{const k=ym(y,m);undo[k]=Object.fromEntries(MONTH_DATA.map(b=>[b,JSON.stringify(S[b]?.[k]??null)]));});}
 function restoreUndo(){Object.entries(undo).forEach(([k,saved])=>MONTH_DATA.forEach(b=>{const v=JSON.parse(saved[b]);S[b]=S[b]||{};if(v==null)delete S[b][k];else S[b][k]=v;}));undo=null;}
 /* 紅框／黑框標記：獨立於班別，鎖定時也能用 */
@@ -276,6 +277,22 @@ const isFrame=b=>typeof b==='string'&&b.startsWith('F:');
 const getF=(p,d)=>(((S.frames||{})[ym(cur.y,cur.m)]||{})[p]||{})[d]||'';
 function setF(p,d,c){S.frames=S.frames||{};const k=ym(cur.y,cur.m);const M=S.frames[k]||(S.frames[k]={});M[p]=M[p]||{};if(c)M[p][d]=c;else delete M[p][d];}
 let frameMode='add';
+/* 當班：幹部（盧／許）、座官（琦／菁）。非此即彼，只記「盧」「琦」的日子，其餘自動算許、菁 */
+const DUTY=[
+  {brush:'D:cadre',bucket:'dutyCadre',on:'盧',off:'許',role:'幹部'},
+  {brush:'D:seat',bucket:'dutySeat',on:'琦',off:'菁',role:'座官'}
+];
+const dutyOf=b=>DUTY.find(x=>x.brush===b);
+const isDutyOn=(x,d)=>!!((S[x.bucket]||{})[ym(cur.y,cur.m)]||{})[d];
+function setDuty(x,d,on){S[x.bucket]=S[x.bucket]||{};const k=ym(cur.y,cur.m);const M=S[x.bucket][k]||(S[x.bucket][k]={});if(on)M[d]=1;else delete M[d];}
+const dutyNames=d=>DUTY.map(x=>isDutyOn(x,d)?x.on:x.off);
+const dutyTitle=([a,b])=>'幹部：'+a+'・座官：'+b;
+function buildDutyCell(d){const n=dutyNames(d);return '<td class="c-duty" data-d="'+d+'" title="'+dutyTitle(n)+'">'+n.join('')+'</td>';}
+let dutyMode=false;  // 這一筆要設成盧／琦（true）或許／菁（false），拖曳時整筆一致
+function paintDuty(td){
+  const x=dutyOf(brush),d=+td.dataset.d;if(!x||isDutyOn(x,d)===dutyMode)return;
+  setDuty(x,d,dutyMode);const n=dutyNames(d);td.textContent=n.join('');td.title=dutyTitle(n);save();
+}
 
 /* ---------- roster ---------- */
 const month=()=>{const k=ym(cur.y,cur.m);return S.roster[k]||(S.roster[k]={});};
@@ -311,6 +328,9 @@ function renderBrushes(){
     const b=makeBrush('<span class="fsw '+c+'" aria-hidden="true"></span><span class="txt lf">'+n+'</span>',brush===k,
       ()=>{if(!isFrame(brush))brushBeforeFrame=brush;pickBrush(k);},{'aria-label':n+'（鎖定時也能標記）',title:n+'：點格子加上或取消，鎖定時也能用'});
     b.classList.add('frame-brush');lg.appendChild(b);});
+  const dg=clearBrushes(document.querySelector('[data-js="duty-brushes"]'));
+  DUTY.forEach(x=>dg.appendChild(makeBrush('<span class="txt duty-brush">'+x.on+'</span>',brush===x.brush,()=>pickBrush(x.brush),
+    {'aria-label':x.role+'畫筆：點當班格在'+x.on+'、'+x.off+'之間切換',title:'點當班格：'+x.role+'在「'+x.on+'」和「'+x.off+'」之間切換'})));
 }
 
 /* ---------- 月班表：表頭、每日一列、表尾分開組裝 ---------- */
@@ -332,7 +352,7 @@ function buildNoteHeader(c,i){
 }
 function buildRosterHead(){
   const idx1=dayIdx(cur.y,cur.m,1),len=S.seq.length;
-  return '<thead><tr><th class="c-date" scope="col">日期</th>'+
+  return '<thead><tr><th class="c-date" scope="col">日期</th><th class="c-duty" scope="col" title="當班：左為幹部、右為座官">當班</th>'+
     S.people.map((nm,p)=>buildPersonHeader(nm,p,idx1,len)).join('')+
     NOTE_COLS.map(buildNoteHeader).join('')+'</tr></thead>';
 }
@@ -350,12 +370,12 @@ function buildNoteCell(c,i,d,notes){
 }
 function buildDayRow(d,notes){
   const w=wdOf(cur.y,cur.m,d),isToday=ds(cur.y,cur.m,d)===TODAY,hn=holName(cur.y,cur.m,d);
-  return '<tr data-d="'+d+'" class="'+(w>=5?'we ':'')+(w===6?'week-end ':'')+(isToday?'today ':'')+(hn?'hol':'')+'">'+buildDateCell(d)+
+  return '<tr data-d="'+d+'" class="'+(w>=5?'we ':'')+(w===6?'week-end ':'')+(isToday?'today ':'')+(hn?'hol':'')+'">'+buildDateCell(d)+buildDutyCell(d)+
     S.people.map((_,p)=>buildShiftCell(p,d)).join('')+
     NOTE_COLS.map((c,i)=>buildNoteCell(c,i,d,notes)).join('')+'</tr>';
 }
 function buildRosterFoot(){
-  return '<tfoot><tr><th scope="row">休假</th>'+S.people.map((_,p)=>'<td id="fo-'+p+'"></td>').join('')+
+  return '<tfoot><tr><th scope="row">休假</th><td class="c-duty"></td>'+S.people.map((_,p)=>'<td id="fo-'+p+'"></td>').join('')+
     NOTE_COLS.map((_,i)=>'<td class="c-note n'+i+'"></td>').join('')+'</tr></tfoot>';
 }
 function renderRoster(){
@@ -397,7 +417,7 @@ function renderWeekStrip(){
 }
 function paintCell(td){
   const p=+td.dataset.p,d=+td.dataset.d;
-  if(brush==='select')return;
+  if(brush==='select'||dutyOf(brush))return;
   if(isFrame(brush)){const col=brush.slice(2),cf=getF(p,d);
     if(frameMode==='add'){if(cf===col)return;setF(p,d,col);}else{if(cf!==col)return;setF(p,d,'');}
     td.classList.remove('f-r','f-k');const nf=getF(p,d);if(nf)td.classList.add('f-'+nf);save();return;}
@@ -412,7 +432,11 @@ rg.addEventListener('pointerdown',e=>{if(!editMode&&!isFrame(brush))return;const
   if(e.pointerType==='mouse'){painting=true;e.preventDefault();}
   if(isFrame(brush)){frameMode=getF(+td.dataset.p,+td.dataset.d)===brush.slice(2)?'remove':'add';}else selCell(td);
   paintCell(td);});
-rg.addEventListener('pointerover',e=>{if(!painting)return;const td=e.target.closest('td.cell');if(td)paintCell(td);});
+rg.addEventListener('pointerover',e=>{if(!painting)return;const td=e.target.closest('td.cell');if(td)paintCell(td);
+  const dt=e.target.closest('td.c-duty');if(dt&&dutyOf(brush))paintDuty(dt);});
+rg.addEventListener('pointerdown',e=>{const td=e.target.closest('td.c-duty'),x=dutyOf(brush);if(!td||!editMode||!x)return;
+  if(e.pointerType==='mouse'){painting=true;e.preventDefault();}
+  dutyMode=!isDutyOn(x,+td.dataset.d);paintDuty(td);});
 window.addEventListener('pointerup',()=>{painting=false;ypainting=false;if(frameOnce){frameOnce=false;dropFrameBrush();}});
 /* 放開框線畫筆，回到選框線前的畫筆（避免鎖定時捲動誤加框） */
 function dropFrameBrush(){if(!isFrame(brush))return;brush=brushBeforeFrame;renderBrushes();}
