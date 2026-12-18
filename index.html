@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <!-- 修改任何 CSS 檔後請更新 ?v= 版本號，讓瀏覽器重新抓新樣式 -->
-<link rel="stylesheet" href="css/tokens.css?v=20261218c">
-<link rel="stylesheet" href="css/base.css?v=20261218c">
-<link rel="stylesheet" href="css/components.css?v=20261218c">
+<link rel="stylesheet" href="css/tokens.css?v=20261218d">
+<link rel="stylesheet" href="css/base.css?v=20261218d">
+<link rel="stylesheet" href="css/components.css?v=20261218d">
 </head>
 <body>
 
@@ -345,7 +345,7 @@ function buildOffsetOptions(p,idx1,len){
   return o;
 }
 function buildPersonHeader(nm,p,idx1,len){
-  return '<th scope="col"'+(isFocusOn()&&p===focusIndex()?' class="is-focus"':'')+'><label class="visually-hidden" for="nm-'+p+'">第'+(p+1)+'位姓名</label><input class="nm'+(p===S.me?' me':'')+'" id="nm-'+p+'" data-p="'+p+'" value="'+esc(nm)+'">'+
+  return '<th scope="col"'+(isFocusOn()&&p===focusIndex()?' class="is-focus"':'')+'><label class="visually-hidden" for="nm-'+p+'">第'+(p+1)+'位姓名</label><input class="nm'+(p===S.me?' me':'')+(nm===WEEK_PERSON?' nm--featured':'')+'" id="nm-'+p+'" data-p="'+p+'" value="'+esc(nm)+'">'+
     '<label class="visually-hidden" for="off-'+p+'">'+esc(nm)+' 本月1日的輪序</label><select class="offsel" id="off-'+p+'" data-p="'+p+'">'+buildOffsetOptions(p,idx1,len)+'</select></th>';
 }
 function buildNoteHeader(c,i){

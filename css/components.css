@@ -114,6 +114,8 @@ td.cell.sel{box-shadow:inset 0 0 0 2px var(--sel)}
 .nm{width:60px;border:0;border-bottom:1px dashed var(--line-strong);background:transparent;text-align:center;font-weight:700;font-size:13px;padding:2px 0}
 /* 霞鶩文楷的粗體筆畫偏細：姓名與表頭「當班」再描一圈同色細邊加粗 */
 .nm,.duty-head{-webkit-text-stroke:.45px currentColor}
+/* 本週班表的人（炎鴻）：表頭姓名放大 */
+.nm.nm--featured{font-size:16px}
 .nm.me{color:var(--accent)}
 .offsel{margin-top:6px;width:60px;font-size:11px;font-family:var(--font-data);border:1px solid var(--line);border-radius:5px;background:var(--surface);padding:1px 2px}
 .c-note{min-width:109px}
@@ -349,6 +351,7 @@ td.cell.sel{box-shadow:inset 0 0 0 2px var(--sel)}
   .chip{min-width:28px;height:20px;padding:0 3px;font-size:12px}
   .k-off{font-size:14px}
   .nm{width:100%;font-size:11px}
+  .nm.nm--featured{font-size:13.5px}
   .offsel{width:100%;font-size:10px;padding:0}
   /* 鎖定時用不到輪序選單，收起來讓表格多出可視空間 */
   .is-locked .roster .offsel{display:none}
