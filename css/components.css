@@ -112,6 +112,8 @@ td.cell{width:60px;min-width:56px;height:28px;cursor:pointer;user-select:none;-w
 td.cell:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
 td.cell.sel{box-shadow:inset 0 0 0 2px var(--sel)}
 .nm{width:60px;border:0;border-bottom:1px dashed var(--line-strong);background:transparent;text-align:center;font-weight:700;font-size:13px;padding:2px 0}
+/* 霞鶩文楷的粗體筆畫偏細：姓名再描一圈同色細邊加粗 */
+.nm{-webkit-text-stroke:.45px currentColor}
 .nm.me{color:var(--accent)}
 .offsel{margin-top:6px;width:60px;font-size:11px;font-family:var(--font-data);border:1px solid var(--line);border-radius:5px;background:var(--surface);padding:1px 2px}
 .c-note{min-width:109px}
