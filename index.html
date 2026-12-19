@@ -240,6 +240,9 @@ const HOLIDAYS={
  '2027-10-10':'國慶日','2027-10-11':'國慶日補假','2027-10-25':'光復節','2027-12-24':'行憲紀念日補假','2027-12-25':'行憲紀念日'
 };
 const holName=(y,m,d)=>HOLIDAYS[ds(y,m,d)]||'';
+// 月班表日期上方的縮寫：補假不寫「補」，直接用節日名稱；完整名稱留在滑鼠提示
+const HOL_SHORT={'和平紀念日':'二二八','行憲紀念日':'行憲','國慶日':'國慶','兒童節':'兒童','清明節':'清明','勞動節':'勞動','端午節':'端午','中秋節':'中秋','教師節':'教師','光復節':'光復'};
+const holShort=n=>{const base=n.replace(/補假$/,'');return HOL_SHORT[base]||base;};
 const ME_KEY='duty-roster-me';
 function localMe(){try{const v=localStorage.getItem(ME_KEY);return v===null?null:+v;}catch(e){return null;}}
 let S=migrate(load())||sample();
@@ -360,7 +363,7 @@ function buildRosterHead(){
 }
 function buildDateCell(d){
   const w=wdOf(cur.y,cur.m,d),hn=holName(cur.y,cur.m,d);
-  return '<th class="c-date" scope="row"'+(hn?' title="'+hn+'"':'')+'>'+(hn?'<span class="hn">'+hn+'</span>':'')+'<span class="dn">'+d+'</span><span class="dw">'+WD[w]+'</span></th>';
+  return '<th class="c-date" scope="row"'+(hn?' title="'+hn+'"':'')+'>'+(hn?'<span class="hn">'+holShort(hn)+'</span>':'')+'<span class="dn">'+d+'</span><span class="dw">'+WD[w]+'</span></th>';
 }
 function buildShiftCell(p,d){
   const c=getC(p,d),F=getF(p,d),isSel=lastCell&&lastCell.p===p&&lastCell.d===d;
