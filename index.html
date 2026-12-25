@@ -52,6 +52,7 @@
       </div>
       <div class="sum" id="rsum" hidden></div>
       <p class="hint notice" data-js="hol-missing-roster" role="status" hidden></p>
+      <div class="hint notice" data-js="empty-month" hidden><span>這個月還沒排班。</span><button class="btn primary" type="button" data-js="fill-this-month">依輪序排這個月</button></div>
       <div class="gridwrap" id="rgridwrap"><table class="roster" id="rgrid"></table></div>
     </div>
   </section>
@@ -413,6 +414,7 @@ function renderRoster(){
   $('rgrid').innerHTML=buildRosterHead()+'<tbody>'+rows+'</tbody>'+buildRosterFoot();
   $('rgrid').dataset.nv=noteView;
   showHolidayNotice('hol-missing-roster',cur.y);
+  showEmptyMonthNotice();
   updStats();
 }
 function updStats(){
@@ -515,6 +517,17 @@ rg.addEventListener('change',e=>{
     if(v!=null)toast(S.people[p]+' 已依輪序重排 '+spanLabel(),true);
   }
 });
+/* 空白月份：整個月沒有任何人的班，而且有人設了輪序時，提示可以一鍵依輪序排這個月 */
+const hasRotation=()=>S.seq.length>0&&S.offsets.some(o=>o!=null);
+function isMonthEmpty(){const R=S.roster[ym(cur.y,cur.m)]||{};return !Object.values(R).some(P=>Object.keys(P).length>0);}
+function showEmptyMonthNotice(){document.querySelector('[data-js="empty-month"]').hidden=!(isMonthEmpty()&&hasRotation());}
+function fillThisMonth(){
+  snap();let k=0;
+  S.people.forEach((_,p)=>{if(S.offsets[p]!=null){fillPerson(p,cur.y,cur.m);k++;}});
+  save();renderRoster();renderYear();
+  toast('已依輪序排好 '+cur.m+' 月，共 '+k+' 人（「手動」的人不變）',true);
+}
+document.querySelector('[data-js="fill-this-month"]').addEventListener('click',fillThisMonth);
 function fillPerson(p,y,m){const n=dim(y,m),o=S.offsets[p],L=S.seq.length;if(!L)return;
   const k=ym(y,m),R=S.roster[k]||(S.roster[k]={});R[p]=R[p]||{};
   for(let d=1;d<=n;d++)R[p][d]=S.seq[mod(dayIdx(y,m,d)+o,L)];}
@@ -653,9 +666,12 @@ function buildYearFoot(cnt){
   const frow=(lab,arr,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><th scope="row">'+esc(lab)+'</th>'+arr.map(v=>'<td>'+(v||'·')+'</td>').join('')+'<td class="yt">'+sumArr(arr)+'</td></tr>';
   return '<tfoot>'+frow('休假',cnt.rest)+frow('補休24時',cnt.comp)+frow('其他假 1',cnt.other)+frow('其他假 2',cnt.other2)+frow('停休',cnt.stop)+frow('國外專案',cnt.train)+frow('月總休假',monthTotals(cnt),'total')+'</tfoot>';
 }
+// 年總應休日數、人事總處公告：每一年各存一組（S.yearGoals）；還沒設定的年份沿用舊的共用數字
+function yearGoal(Y){const g=(S.yearGoals||{})[Y]||{};return {target:+(g.target??S.target)||0,announced:+(g.announced??S.announced)||0};}
+function setYearGoal(Y,patch){S.yearGoals=Object.assign({},S.yearGoals||{},{[Y]:Object.assign(yearGoal(Y),patch)});}
 function renderYearStats(Y,cnt){
   const YD=daysInYear(Y),T=sumArr(monthTotals(cnt));
-  const tgt=+S.target||0,ann=+S.announced||0,diff=tgt-T;
+  const {target:tgt,announced:ann}=yearGoal(Y),diff=tgt-T;
   const pct=tgt?Math.min(100,T/tgt*100):0,apct=tgt?Math.min(100,ann/tgt*100):0;
   const ys=$('ystats');ys.innerHTML=
     '<div class="stat"><div class="lab"><label for="tgt">年總應休日數</label></div><input id="tgt" type="number" min="0" value="'+tgt+'"></div>'+
@@ -672,7 +688,7 @@ function renderYear(){
   renderYearStats(Y,body.cnt);
   showHolidayNotice('hol-missing-year',Y);
 }
-$('ystats').addEventListener('change',e=>{if(e.target.id==='tgt')S.target=+e.target.value;if(e.target.id==='ann')S.announced=+e.target.value;save();renderYear();});
+$('ystats').addEventListener('change',e=>{if(e.target.id==='tgt')setYearGoal(S.year,{target:+e.target.value});if(e.target.id==='ann')setYearGoal(S.year,{announced:+e.target.value});save();renderYear();});
 const yg=$('ygrid');
 function ypaint(el){const m=+el.dataset.m,d=+el.dataset.d,key=ds(S.year,m,d);
   if(ybrush==='auto'){if(!S.yearMarks[key])return;delete S.yearMarks[key];}else{if(S.yearMarks[key]===ybrush)return;S.yearMarks[key]=ybrush;}
@@ -741,7 +757,7 @@ function applyLock(){
   if(L){document.querySelectorAll('td.cell.sel').forEach(x=>x.classList.remove('sel'));lastCell=null;dropFrameBrush();
     const a=document.activeElement;if(a&&a.closest&&a.closest('#rgrid,#ystats')&&!a.classList.contains('note-in'))a.blur();}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.lockbtn');if(!b)return;editMode=!editMode;applyLock();
+document.addEventListener('click',e=>{const b=e.target.closest('.lockbtn');if(!b)return;editMode=!editMode;applyLock();showEmptyMonthNotice();
   toast(editMode?'已開始編輯':'已鎖定，班表不會被誤觸修改');});
 {const r1=renderRoster,r2=renderYear,r3=renderSeq;
  renderRoster=function(){r1();applyLock();$('opsTitle').textContent='本月操作・'+cur.y+' 年 '+cur.m+' 月';};renderYear=function(){r2();applyLock();};renderSeq=function(){r3();applyLock();};}
