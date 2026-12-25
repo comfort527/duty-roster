@@ -1,10 +1,13 @@
 // 勤休輪值簿的離線快取（Service Worker）
 // 必須放在網站根目錄，才能管到首頁；放進資料夾就只能管那個資料夾。
 // 同一個 comfort527.github.io 網域下還有其他網頁 App，為了互不干擾：
-//   1. 只處理本 App 範圍（/duty-roster/）內的網址，GitHub 同步、字型、其他 App 一律不攔
+//   1. 只處理本 App 範圍（/duty-roster/）內的網址，以及本 App 用到的 Google 字型；GitHub 同步、其他 App 一律不攔
 //   2. 快取名稱一律以 duty-roster- 開頭，清理舊快取時只刪自己的
 const CACHE_PREFIX = 'duty-roster-';
 const CACHE_NAME = CACHE_PREFIX + 'v1';
+const FONT_CACHE = CACHE_PREFIX + 'fonts-v1'; // 字型另外放，升級主快取時不用重新下載
+const FONT_CSS_HOST = 'fonts.googleapis.com';
+const FONT_FILE_HOST = 'fonts.gstatic.com';
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 const PAGE_KEY = './';
 const PAGE_TIMEOUT_MS = 4000; // 網路太慢時，先顯示快取的版本
@@ -29,7 +32,7 @@ async function precacheShell() {
 
 async function removeOldCaches() {
   const keys = await caches.keys();
-  const old = keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME);
+  const old = keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME && key !== FONT_CACHE);
   await Promise.all(old.map((key) => caches.delete(key)));
 }
 
@@ -72,6 +75,29 @@ async function respondWithAsset(request) {
   return res;
 }
 
+// 字型樣式表：先用快取（離線也有），同時在背景抓新版存起來
+async function respondWithFontCss(event) {
+  const cache = await caches.open(FONT_CACHE);
+  const cached = await cache.match(event.request);
+  const fresh = fetch(event.request).then(async (res) => {
+    if (res.ok) await cache.put(event.request, res.clone());
+    return res;
+  });
+  if (!cached) return fresh;
+  event.waitUntil(fresh.catch((err) => console.error('字型樣式更新失敗（可能沒有網路）', err)));
+  return cached;
+}
+
+// 字型檔：網址內容不會變，先用快取，沒有才抓網路並存起來
+async function respondWithFontFile(request) {
+  const cache = await caches.open(FONT_CACHE);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const res = await fetch(request);
+  if (res.ok) await cache.put(request, res.clone());
+  return res;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(precacheShell().then(() => self.skipWaiting()));
 });
@@ -82,6 +108,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
+  const host = new URL(request.url).hostname;
+  if (request.method === 'GET' && host === FONT_CSS_HOST) { event.respondWith(respondWithFontCss(event)); return; }
+  if (request.method === 'GET' && host === FONT_FILE_HOST) { event.respondWith(respondWithFontFile(request)); return; }
   if (!isOwnRequest(request)) return;
   if (request.mode !== 'navigate') { event.respondWith(respondWithAsset(request)); return; }
   if (isAppPage(request)) event.respondWith(respondWithPage(event));
