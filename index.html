@@ -51,6 +51,7 @@
         </div>
       </div>
       <div class="sum" id="rsum" hidden></div>
+      <p class="hint notice" data-js="hol-missing-roster" role="status" hidden></p>
       <div class="gridwrap" id="rgridwrap"><table class="roster" id="rgrid"></table></div>
     </div>
   </section>
@@ -126,6 +127,7 @@
       <div class="brushbar"><div class="group brushbar__group--year" id="ybrushes" role="toolbar" aria-label="畫筆"><span class="glabel">畫筆</span></div></div>
     </div>
     <div class="ystats" id="ystats"></div>
+    <p class="hint notice" data-js="hol-missing-year" role="status" hidden></p>
     <p class="hint">右上角有小點的格子是從「月班表」自動帶入（✕ 算休假；補休、其他假、停休、國外、上班照假別帶入；其餘班別算上班）；用畫筆點過就改為手動標記，選「自動」可還原。六、日以橘色底與上下框線標出，跟你原本紅框的六日列對應。</p>
     <div class="ywrap"><table class="year" id="ygrid"></table></div>
   </section>
@@ -251,6 +253,13 @@ const HOLIDAYS={
  '2027-10-10':'國慶日','2027-10-11':'國慶日補假','2027-10-25':'光復節','2027-12-24':'行憲紀念日補假','2027-12-25':'行憲紀念日'
 };
 const holName=(y,m,d)=>HOLIDAYS[ds(y,m,d)]||'';
+// 假日表沒有收錄的年份：在畫面上提醒，免得以為那一年沒有假日
+const HOLIDAY_YEARS=new Set(Object.keys(HOLIDAYS).map(k=>+k.slice(0,4)));
+function showHolidayNotice(name,year){
+  const el=document.querySelector('[data-js="'+name+'"]'),missing=!HOLIDAY_YEARS.has(year);
+  el.hidden=!missing;
+  if(missing)el.textContent=year+' 年的國定假日還沒建立，日期上不會標示假日名稱。';
+}
 // 月班表日期上方的縮寫：補假不寫「補」，直接用節日名稱；完整名稱留在滑鼠提示
 const HOL_SHORT={'和平紀念日':'二二八','行憲紀念日':'行憲','國慶日':'國慶','兒童節':'兒童','清明節':'清明','勞動節':'勞動','端午節':'端午','中秋節':'中秋','教師節':'教師','光復節':'光復'};
 const holShort=n=>{const base=n.replace(/補假$/,'');return HOL_SHORT[base]||base;};
@@ -403,6 +412,7 @@ function renderRoster(){
   for(let d=1;d<=dim(cur.y,cur.m);d++)rows+=buildDayRow(d,notes);
   $('rgrid').innerHTML=buildRosterHead()+'<tbody>'+rows+'</tbody>'+buildRosterFoot();
   $('rgrid').dataset.nv=noteView;
+  showHolidayNotice('hol-missing-roster',cur.y);
   updStats();
 }
 function updStats(){
@@ -660,6 +670,7 @@ function renderYear(){
   const body=buildYearBody(Y);
   $('ygrid').innerHTML=buildYearHead()+body.html+buildYearFoot(body.cnt);
   renderYearStats(Y,body.cnt);
+  showHolidayNotice('hol-missing-year',Y);
 }
 $('ystats').addEventListener('change',e=>{if(e.target.id==='tgt')S.target=+e.target.value;if(e.target.id==='ann')S.announced=+e.target.value;save();renderYear();});
 const yg=$('ygrid');
