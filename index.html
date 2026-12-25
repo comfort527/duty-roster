@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <!-- 修改任何 CSS 檔後請更新 ?v= 版本號，讓瀏覽器重新抓新樣式 -->
-<link rel="stylesheet" href="css/tokens.css?v=20261219">
-<link rel="stylesheet" href="css/base.css?v=20261219">
-<link rel="stylesheet" href="css/components.css?v=20261219">
+<link rel="stylesheet" href="css/tokens.css?v=20261225">
+<link rel="stylesheet" href="css/base.css?v=20261225">
+<link rel="stylesheet" href="css/components.css?v=20261225">
 </head>
 <body>
 
@@ -86,6 +86,14 @@
           <span class="lb">顏色</span><div class="oswatches" id="otherSw2"></div>
           <span class="lb">預覽</span><div class="opreview" id="otherPrev2"></div>
         </div>
+      </div>
+      <div class="panel__section" id="dutyBox">
+        <h2>當班</h2>
+        <div class="dutyform">
+          <span class="lb">幹部</span><label for="dutyCadreOn">畫筆</label><input type="text" id="dutyCadreOn" data-duty="cadre" data-i="0" maxlength="1" autocomplete="off" placeholder="盧"><label for="dutyCadreOff">沒畫時</label><input type="text" id="dutyCadreOff" data-duty="cadre" data-i="1" maxlength="1" autocomplete="off" placeholder="許">
+          <span class="lb">座官</span><label for="dutySeatOn">畫筆</label><input type="text" id="dutySeatOn" data-duty="seat" data-i="0" maxlength="1" autocomplete="off" placeholder="琦"><label for="dutySeatOff">沒畫時</label><input type="text" id="dutySeatOff" data-duty="seat" data-i="1" maxlength="1" autocomplete="off" placeholder="菁">
+        </div>
+        <p class="hint">各填一個字。改名後，所有月份的當班欄都會跟著換成新名字。</p>
       </div>
       <div class="panel__section" id="syncBox">
         <h2>雲端同步</h2>
@@ -283,10 +291,12 @@ const isFrame=b=>typeof b==='string'&&b.startsWith('F:');
 const getF=(p,d)=>(((S.frames||{})[ym(cur.y,cur.m)]||{})[p]||{})[d]||'';
 function setF(p,d,c){S.frames=S.frames||{};const k=ym(cur.y,cur.m);const M=S.frames[k]||(S.frames[k]={});M[p]=M[p]||{};if(c)M[p][d]=c;else delete M[p][d];}
 let frameMode='add';
-/* 當班：幹部（盧／許）、座官（琦／菁）。非此即彼，只記「盧」「琦」的日子，其餘自動算許、菁 */
+/* 當班：幹部、座官各兩人，非此即彼。只記「畫筆那位」的日子，其餘自動算另一位。
+   名字可在設定頁修改（存在 S.dutyNames，跟著同步）；班表只記有沒有畫，所以改名會套用到所有月份 */
+const dutyName=(key,i,def)=>String(((S.dutyNames||{})[key]||[])[i]||'').trim()||def;
 const DUTY=[
-  {brush:'D:cadre',bucket:'dutyCadre',on:'盧',off:'許',role:'幹部'},
-  {brush:'D:seat',bucket:'dutySeat',on:'琦',off:'菁',role:'座官'}
+  {key:'cadre',brush:'D:cadre',bucket:'dutyCadre',role:'幹部',defaults:['盧','許'],get on(){return dutyName('cadre',0,'盧');},get off(){return dutyName('cadre',1,'許');}},
+  {key:'seat',brush:'D:seat',bucket:'dutySeat',role:'座官',defaults:['琦','菁'],get on(){return dutyName('seat',0,'琦');},get off(){return dutyName('seat',1,'菁');}}
 ];
 const dutyOf=b=>DUTY.find(x=>x.brush===b);
 const isDutyOn=(x,d)=>!!((S[x.bucket]||{})[ym(cur.y,cur.m)]||{})[d];
@@ -294,8 +304,8 @@ function setDuty(x,d,on){S[x.bucket]=S[x.bucket]||{};const k=ym(cur.y,cur.m);con
 const dutyNames=d=>DUTY.map(x=>isDutyOn(x,d)?x.on:x.off);
 const dutyTitle=([a,b])=>'幹部：'+a+'・座官：'+b;
 // 盧、琦：粉框粉底；許、菁：淺綠框淺綠底
-const dutyMarks=d=>DUTY.map(x=>{const on=isDutyOn(x,d);return '<span class="duty-mark duty-mark--'+(on?'on':'off')+'">'+(on?x.on:x.off)+'</span>';}).join('');
-function buildDutyCell(d){return '<td class="c-duty" data-d="'+d+'" title="'+dutyTitle(dutyNames(d))+'">'+dutyMarks(d)+'</td>';}
+const dutyMarks=d=>DUTY.map(x=>{const on=isDutyOn(x,d);return '<span class="duty-mark duty-mark--'+(on?'on':'off')+'">'+esc(on?x.on:x.off)+'</span>';}).join('');
+function buildDutyCell(d){return '<td class="c-duty" data-d="'+d+'" title="'+esc(dutyTitle(dutyNames(d)))+'">'+dutyMarks(d)+'</td>';}
 let dutyMode=false;  // 這一筆要設成盧／琦（true）或許／菁（false），拖曳時整筆一致
 function paintDuty(td){
   const x=dutyOf(brush),d=+td.dataset.d;if(!x||isDutyOn(x,d)===dutyMode)return;
@@ -337,7 +347,7 @@ function renderBrushes(){
       ()=>{if(!isFrame(brush))brushBeforeFrame=brush;pickBrush(k);},{'aria-label':n+'（鎖定時也能標記）',title:n+'：點格子加上或取消，鎖定時也能用'});
     b.classList.add('frame-brush');lg.appendChild(b);});
   const dg=clearBrushes(document.querySelector('[data-js="duty-brushes"]'));
-  DUTY.forEach(x=>dg.appendChild(makeBrush('<span class="txt duty-brush">'+x.on+'</span>',brush===x.brush,()=>pickBrush(x.brush),
+  DUTY.forEach(x=>dg.appendChild(makeBrush('<span class="txt duty-brush">'+esc(x.on)+'</span>',brush===x.brush,()=>pickBrush(x.brush),
     {'aria-label':x.role+'畫筆：點當班格在'+x.on+'、'+x.off+'之間切換',title:'點當班格：'+x.role+'在「'+x.on+'」和「'+x.off+'」之間切換'})));
 }
 
@@ -713,7 +723,7 @@ function applyLock(){
   document.documentElement.classList.toggle('is-locked',L);
   document.documentElement.classList.toggle('is-editing',!L);
   document.querySelectorAll('#rgrid .nm,#tgt,#ann').forEach(el=>{el.readOnly=L;});  // 勤務註記不受鎖定
-  document.querySelectorAll('#rgrid .offsel,#fillBtn,#clearBtn,#fillN,#seq button,#seqAdd button,#otherName,#otherSw button,#otherSw input,#otherName2,#otherSw2 button,#otherSw2 input').forEach(el=>{el.disabled=L;});
+  document.querySelectorAll('#rgrid .offsel,#fillBtn,#clearBtn,#fillN,#seq button,#seqAdd button,#otherName,#otherSw button,#otherSw input,#otherName2,#otherSw2 button,#otherSw2 input,[data-duty]').forEach(el=>{el.disabled=L;});
   document.querySelectorAll('.lockbtn').forEach(b=>{b.setAttribute('aria-pressed',String(!L));
     b.innerHTML=(L?ICON_LOCK:ICON_OPEN)+'<span class="txt">'+(L?'開始編輯':'完成編輯')+'</span>';
     b.setAttribute('aria-label',L?'目前鎖定，按一下開始編輯':'編輯中，按一下鎖定');b.title=L?'開始編輯':'完成編輯並鎖定';});
@@ -751,13 +761,22 @@ function applyOneOther(i){
   $(o.ids.prev).innerHTML='格子 '+chip(o.code)+'　縮寫 <span class="yd t-'+o.t+' opreview__abbr">'+esc(ABBR[o.t])+'</span>';
 }
 function applyOtherCfg(){OTHER_TYPES.forEach((_,i)=>applyOneOther(i));}
+/* 當班名字：設定頁四個輸入框（編輯中才能改） */
+const dutyInputs=[...document.querySelectorAll('[data-duty]')];
+function applyDutyCfg(){dutyInputs.forEach(inp=>{if(document.activeElement!==inp)inp.value=((S.dutyNames||{})[inp.dataset.duty]||[])[+inp.dataset.i]||'';});}
+function saveDutyName(inp){
+  const names=Object.assign({},S.dutyNames||{}),pair=(names[inp.dataset.duty]||['','']).slice();
+  pair[+inp.dataset.i]=inp.value.trim();names[inp.dataset.duty]=pair;S.dutyNames=names;
+  save();renderBrushes();renderRoster();
+}
+dutyInputs.forEach(inp=>inp.addEventListener('input',()=>{if(editMode)saveDutyName(inp);}));
 function setOther(i,patch){const k=OTHER_TYPES[i].key;S[k]=Object.assign({},S[k]||{},patch);save();renderAll();}
 OTHER_TYPES.forEach((o,i)=>{
   $(o.ids.name).addEventListener('input',e=>{if(!editMode)return;setOther(i,{name:e.target.value.trim()});});
   $(o.ids.sw).addEventListener('click',e=>{const b=e.target.closest('.osw');if(!b||!editMode)return;setOther(i,{color:b.dataset.c});});
   $(o.ids.sw).addEventListener('change',e=>{if(e.target.id===o.ids.color&&editMode)setOther(i,{color:e.target.value});});
 });
-function renderAll(){applyOtherCfg();renderBrushes();renderSeq();renderRoster();renderYearSel();renderYBrushes();renderYear();route();}
+function renderAll(){applyOtherCfg();applyDutyCfg();renderBrushes();renderSeq();renderRoster();renderYearSel();renderYBrushes();renderYear();route();}
 window.addEventListener('hashchange',route);
 renderAll();
 // 手機：功能列固定在上方，表頭姓名接在功能列下面
