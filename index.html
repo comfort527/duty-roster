@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <!-- 修改任何 CSS 檔後請更新 ?v= 版本號，讓瀏覽器重新抓新樣式 -->
-<link rel="stylesheet" href="css/tokens.css?v=20261225">
-<link rel="stylesheet" href="css/base.css?v=20261225">
-<link rel="stylesheet" href="css/components.css?v=20261225">
+<link rel="stylesheet" href="css/tokens.css?v=20261225b">
+<link rel="stylesheet" href="css/base.css?v=20261225b">
+<link rel="stylesheet" href="css/components.css?v=20261225b">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
   <section id="view-roster" class="split view-roster">
     <div class="roster-main">
       <div class="tools tools--roster" id="rtools">
-        <div class="edit-banner" role="status"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><b>編輯中</b><span>點格子套用畫筆・再按鎖頭完成</span></div>
+        <div class="edit-banner" data-js="edit-banner" role="status"><b>編輯中</b><span>點格子套用畫筆・再按鎖頭完成</span></div>
         <div class="monthnav">
           <button class="ibtn" id="prevM" type="button" aria-label="上個月">‹</button>
           <output id="monthLabel"></output>
@@ -40,7 +40,7 @@
         <nav class="tabs" aria-label="檢視"><a href="#roster" data-tab="roster">月班表</a><a href="#year" data-tab="year">年度休假</a></nav>
         <button class="btn todaybtn" id="todayBtn" type="button">今天</button>
         <button class="synclight" type="button" data-sync data-state="idle" aria-label="同步狀態"><span class="sdot"></span><span class="stime"></span></button>
-        <button class="ibtn viewmenu-btn" type="button" data-js="view-menu-btn" aria-label="切換頁面" aria-haspopup="true" aria-expanded="false" aria-controls="viewMenu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button class="ibtn viewmenu-btn" type="button" data-js="view-menu-btn" aria-label="切換頁面" aria-haspopup="true" aria-expanded="false" aria-controls="viewMenu"></button>
         <button class="btn lockbtn" type="button" aria-pressed="false"></button>
         <section class="week-strip" data-js="week-strip" aria-label="本週班表" hidden></section>
         <div class="brushbar">
@@ -50,7 +50,6 @@
           <div class="group opsbar" id="opsBar"><button class="btn" id="seqBtn" type="button">設定</button></div>
         </div>
       </div>
-      <div class="sum" id="rsum" hidden></div>
       <p class="hint notice" data-js="hol-missing-roster" role="status" hidden></p>
       <div class="hint notice" data-js="empty-month" hidden><span>這個月還沒排班。</span><button class="btn primary" type="button" data-js="fill-this-month">依輪序排這個月</button></div>
       <div class="gridwrap" id="rgridwrap"><table class="roster" id="rgrid"></table></div>
@@ -59,7 +58,7 @@
 
   <div class="panel-scrim" id="panelScrim"></div>
   <aside class="panel" id="panel" aria-label="設定">
-      <div class="panel-head"><h2 class="ptitle">設定</h2><button class="ibtn viewmenu-btn" type="button" data-js="view-menu-btn" aria-label="切換頁面" aria-haspopup="true" aria-expanded="false" aria-controls="viewMenu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="ibtn panel-close" id="panelClose" type="button" aria-label="關閉設定">×</button></div>
+      <div class="panel-head"><h2 class="ptitle">設定</h2><button class="ibtn viewmenu-btn" type="button" data-js="view-menu-btn" aria-label="切換頁面" aria-haspopup="true" aria-expanded="false" aria-controls="viewMenu"></button><button class="ibtn panel-close" id="panelClose" type="button" aria-label="關閉設定">×</button></div>
       <div class="panel__section panel__section--ops" id="opsHome">
         <h2 id="opsTitle">本月操作</h2>
         <div class="group" id="opsGroup">
@@ -114,7 +113,7 @@
   <!-- 年度休假 -->
   <section id="view-year" class="view-year" hidden>
     <div class="tools tools--year" id="ytools">
-      <div class="edit-banner" role="status"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><b>編輯中</b><span>點日期套用畫筆・再按鎖頭完成</span></div>
+      <div class="edit-banner" data-js="edit-banner" role="status"><b>編輯中</b><span>點日期套用畫筆・再按鎖頭完成</span></div>
       <div class="monthnav">
         <button class="ibtn" id="prevY" type="button" aria-label="前一年">‹</button>
         <output id="yearLabel"></output>
@@ -122,7 +121,7 @@
       </div>
       <nav class="tabs" aria-label="檢視"><a href="#roster" data-tab="roster">月班表</a><a href="#year" data-tab="year">年度休假</a></nav>
         <button class="synclight" type="button" data-sync data-state="idle" aria-label="同步狀態"><span class="sdot"></span><span class="stime"></span></button>
-        <button class="ibtn viewmenu-btn" type="button" data-js="view-menu-btn" aria-label="切換頁面" aria-haspopup="true" aria-expanded="false" aria-controls="viewMenu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button class="ibtn viewmenu-btn" type="button" data-js="view-menu-btn" aria-label="切換頁面" aria-haspopup="true" aria-expanded="false" aria-controls="viewMenu"></button>
         <button class="btn lockbtn" type="button" aria-pressed="false"></button>
       <div class="group"><label class="glabel" for="meSel">人員</label><select id="meSel" class="btn"></select></div>
       <div class="brushbar"><div class="group brushbar__group--year" id="ybrushes" role="toolbar" aria-label="畫筆"><span class="glabel">畫筆</span></div></div>
@@ -163,9 +162,12 @@ const LEAVES=[
 LEAVES.forEach(l=>{if(!CM[l.k])CM[l.k]={k:l.k,cls:l.cls};});
 const LM=Object.fromEntries(LEAVES.map(l=>[l.k,l]));
 const ABBR={rest:'休',comp:'補',other:'其',other2:'自',stop:'停',train:'專',work:'無'};
-const OTHER_INDEX={'其他':0,'其他2':1}; // 兩個可自訂的其他假
-// 其他假的基本設定（migrate 執行時就要用，所以放在這裡）
-const OTHER_BASE=[{code:'其他',key:'other',def:'其他假'},{code:'其他2',key:'other2',def:'自訂假'}];
+// 兩個可自訂的其他假（migrate 執行時就要用，所以放在這裡）
+const OTHER_TYPES=[
+  {code:'其他',t:'other',key:'other',def:'其他假',color:0,ids:{name:'otherName',sw:'otherSw',prev:'otherPrev',color:'otherColor'}},
+  {code:'其他2',t:'other2',key:'other2',def:'自訂假',color:1,ids:{name:'otherName2',sw:'otherSw2',prev:'otherPrev2',color:'otherColor2'}},
+];
+const OTHER_INDEX=Object.fromEntries(OTHER_TYPES.map((o,i)=>[o.code,i]));
 // 其他假的格子文字：名稱超過兩字且以「假」結尾時去掉「假」，取前兩字
 const shortOther=n=>(n.length>2?n.replace(/假$/,''):n).slice(0,2); // 手機版假別縮寫
 const isOff=c=>!!(LM[c]&&LM[c].off);
@@ -234,7 +236,7 @@ function migrate(s){if(!s)return s;const r=c=>RENAME[c]||c;
 function stampLegacyOthers(s){
   s.otherLabels=s.otherLabels||{};
   Object.entries(s.roster||{}).forEach(([k,M])=>Object.entries(M).forEach(([p,P])=>Object.entries(P).forEach(([d,c])=>{
-    const base=OTHER_BASE.find(o=>o.code===c);if(!base)return;
+    const base=OTHER_TYPES.find(o=>o.code===c);if(!base)return;
     const L=s.otherLabels[k]||(s.otherLabels[k]={}),row=L[p]||(L[p]={});if(row[d])return;
     const cfg=s[base.key]||{};row[d]={n:((cfg.name||'').trim()||base.def),c:cfg.color||null};
   })));
@@ -265,7 +267,7 @@ function showHolidayNotice(name,year){
 const HOL_SHORT={'和平紀念日':'二二八','行憲紀念日':'行憲','國慶日':'國慶','兒童節':'兒童','清明節':'清明','勞動節':'勞動','端午節':'端午','中秋節':'中秋','教師節':'教師','光復節':'光復'};
 const holShort=n=>{const base=n.replace(/補假$/,'');return HOL_SHORT[base]||base;};
 const ME_KEY='duty-roster-me';
-function localMe(){try{const v=localStorage.getItem(ME_KEY);return v===null?null:+v;}catch(e){return null;}}
+function localMe(){const v=readStorage(ME_KEY);return v===null?null:+v;}
 let S=migrate(load())||sample();
 {const lm=localMe();if(lm!=null&&S.people[lm]!=null)S.me=lm;}
 let cur={y:now.getFullYear(),m:now.getMonth()+1};
@@ -298,19 +300,23 @@ function snap(list){undo={};(list||[[cur.y,cur.m]]).forEach(([y,m])=>{const k=ym
 function restoreUndo(){Object.entries(undo).forEach(([k,saved])=>MONTH_DATA.forEach(b=>{const v=JSON.parse(saved[b]);S[b]=S[b]||{};if(v==null)delete S[b][k];else S[b][k]=v;}));undo=null;}
 /* 紅框／黑框標記：獨立於班別，鎖定時也能用 */
 const isFrame=b=>typeof b==='string'&&b.startsWith('F:');
-const getF=(p,d)=>(((S.frames||{})[ym(cur.y,cur.m)]||{})[p]||{})[d]||'';
-function setF(p,d,c){S.frames=S.frames||{};const k=ym(cur.y,cur.m);const M=S.frames[k]||(S.frames[k]={});M[p]=M[p]||{};if(c)M[p][d]=c;else delete M[p][d];}
+/* 每月資料的共用讀寫：name 是 S 裡的欄位（roster、frames、otherLabels、註記、當班…），k 省略時是目前月份 */
+const monthOf=(name,k)=>(S[name]||{})[k||ym(cur.y,cur.m)]||{};
+function monthFor(name){S[name]=S[name]||{};const k=ym(cur.y,cur.m);return S[name][k]||(S[name][k]={});}
+function setPersonDay(name,p,d,val){const M=monthFor(name);M[p]=M[p]||{};if(val)M[p][d]=val;else delete M[p][d];}
+const getF=(p,d)=>(monthOf('frames')[p]||{})[d]||'';
+const setF=(p,d,c)=>setPersonDay('frames',p,d,c);
 let frameMode='add';
 /* 當班：幹部、座官各兩人，非此即彼。只記「畫筆那位」的日子，其餘自動算另一位。
    名字可在設定頁修改（存在 S.dutyNames，跟著同步）；班表只記有沒有畫，所以改名會套用到所有月份 */
 const dutyName=(key,i,def)=>String(((S.dutyNames||{})[key]||[])[i]||'').trim()||def;
-const DUTY=[
-  {key:'cadre',brush:'D:cadre',bucket:'dutyCadre',role:'幹部',defaults:['盧','許'],get on(){return dutyName('cadre',0,'盧');},get off(){return dutyName('cadre',1,'許');}},
-  {key:'seat',brush:'D:seat',bucket:'dutySeat',role:'座官',defaults:['琦','菁'],get on(){return dutyName('seat',0,'琦');},get off(){return dutyName('seat',1,'菁');}}
-];
+const DUTY=[['cadre','幹部','盧','許'],['seat','座官','琦','菁']].map(([key,role,on,off])=>({
+  brush:'D:'+key,bucket:'duty'+key[0].toUpperCase()+key.slice(1),role,
+  get on(){return dutyName(key,0,on);},get off(){return dutyName(key,1,off);}
+}));
 const dutyOf=b=>DUTY.find(x=>x.brush===b);
-const isDutyOn=(x,d)=>!!((S[x.bucket]||{})[ym(cur.y,cur.m)]||{})[d];
-function setDuty(x,d,on){S[x.bucket]=S[x.bucket]||{};const k=ym(cur.y,cur.m);const M=S[x.bucket][k]||(S[x.bucket][k]={});if(on)M[d]=1;else delete M[d];}
+const isDutyOn=(x,d)=>!!monthOf(x.bucket)[d];
+function setDuty(x,d,on){const M=monthFor(x.bucket);if(on)M[d]=1;else delete M[d];}
 const dutyNames=d=>DUTY.map(x=>isDutyOn(x,d)?x.on:x.off);
 const dutyTitle=([a,b])=>'幹部：'+a+'・座官：'+b;
 // 盧、琦：粉框粉底；許、菁：淺綠框淺綠底
@@ -323,11 +329,10 @@ function paintDuty(td){
 }
 
 /* ---------- roster ---------- */
-const month=()=>{const k=ym(cur.y,cur.m);return S.roster[k]||(S.roster[k]={});};
-const getC=(p,d)=>((S.roster[ym(cur.y,cur.m)]||{})[p]||{})[d]||'';
-function setC(p,d,c){const R=month();R[p]=R[p]||{};if(c)R[p][d]=c;else delete R[p][d];setOL(p,d,stampFor(c));}
-const getOL=(p,d,k)=>(((S.otherLabels||{})[k||ym(cur.y,cur.m)]||{})[p]||{})[d]||null;
-function setOL(p,d,val){S.otherLabels=S.otherLabels||{};const k=ym(cur.y,cur.m);const M=S.otherLabels[k]||(S.otherLabels[k]={});M[p]=M[p]||{};if(val)M[p][d]=val;else delete M[p][d];}
+const getC=(p,d)=>(monthOf('roster')[p]||{})[d]||'';
+function setC(p,d,c){setPersonDay('roster',p,d,c);setOL(p,d,stampFor(c));}
+const getOL=(p,d,k)=>(monthOf('otherLabels',k)[p]||{})[d]||null;
+const setOL=(p,d,val)=>setPersonDay('otherLabels',p,d,val);
 // 畫上其他假時記下「當下」的名稱與顏色
 function stampFor(c){const i=OTHER_INDEX[c];return i===undefined?null:{n:otherName(i),c:otherColor(i)};}
 function chip(c,label){if(!c)return'';const k=CM[c];const other=c in OTHER_INDEX?(label&&label.n?shortOther(String(label.n)):otherCell(OTHER_INDEX[c])):null;
@@ -408,7 +413,7 @@ function buildRosterFoot(){
 }
 function renderRoster(){
   $('monthLabel').value=cur.y+' 年 '+cur.m+' 月';
-  const notes=NOTE_COLS.map(c=>(S[c.k]||{})[ym(cur.y,cur.m)]||{});
+  const notes=NOTE_COLS.map(c=>monthOf(c.k));
   let rows='';
   for(let d=1;d<=dim(cur.y,cur.m);d++)rows+=buildDayRow(d,notes);
   $('rgrid').innerHTML=buildRosterHead()+'<tbody>'+rows+'</tbody>'+buildRosterFoot();
@@ -472,7 +477,7 @@ window.addEventListener('pointerup',()=>{painting=false;ypainting=false;if(frame
 function dropFrameBrush(){if(!isFrame(brush))return;brush=brushBeforeFrame;renderBrushes();}
 rg.addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('note-in'))return;
   if(/[\r\n]/.test(t.value))t.value=t.value.replace(/[\r\n]+/g,' ');
-  const nk=NOTE_COLS[+t.dataset.n||0].k;S[nk]=S[nk]||{};const k=ym(cur.y,cur.m);const M=S[nk][k]||(S[nk][k]={});
+  const M=monthFor(NOTE_COLS[+t.dataset.n||0].k);
   if(t.value)M[t.dataset.d]=t.value;else delete M[t.dataset.d];save();
 });
 /* 鎖定時點表頭姓名（或按 Enter）聚焦這個人；再點一次取消 */
@@ -717,6 +722,8 @@ $('seqBtn').onclick=()=>openPanel('seqBox');
 /* 手機頁面選單：右上角按鈕開合；點選項目、點外面、捲動或按 Esc 關閉 */
 const viewMenu=document.querySelector('[data-js="view-menu"]');
 const viewMenuBtns=[...document.querySelectorAll('[data-js="view-menu-btn"]')];
+const ICON_MENU='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+viewMenuBtns.forEach(b=>{b.innerHTML=ICON_MENU;});
 function setViewMenu(open,btn){
   viewMenu.hidden=!open;
   viewMenuBtns.forEach(b=>b.setAttribute('aria-expanded',String(open&&b===btn)));
@@ -745,6 +752,7 @@ placeOps();
 let editMode=false;
 const ICON_LOCK='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
 const ICON_OPEN='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+document.querySelectorAll('[data-js="edit-banner"]').forEach(el=>el.insertAdjacentHTML('afterbegin',ICON_OPEN.replace('width="16" height="16"','width="14" height="14"')));
 function applyLock(){
   const L=!editMode;
   document.documentElement.classList.toggle('is-locked',L);
@@ -764,10 +772,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('.lockbtn');if(!b
 /* ---------- 其他假 1、2：可自訂名稱與顏色（存在班表資料裡，會跟著同步） ---------- */
 // 預設色定義在 CSS 變數 --other-preset-1～7
 const OTHER_COLORS=[1,2,3,4,5,6,7].map(i=>getComputedStyle(document.documentElement).getPropertyValue('--other-preset-'+i).trim()).filter(Boolean);
-const OTHER_TYPES=[
-  {code:'其他',t:'other',key:'other',def:'其他假',color:0,ids:{name:'otherName',sw:'otherSw',prev:'otherPrev',color:'otherColor'}},
-  {code:'其他2',t:'other2',key:'other2',def:'自訂假',color:1,ids:{name:'otherName2',sw:'otherSw2',prev:'otherPrev2',color:'otherColor2'}},
-];
 const otherCfg=i=>S[OTHER_TYPES[i].key]||{};
 function otherName(i){const def=OTHER_TYPES[i].def;return (otherCfg(i).name||def).trim()||def;}
 function otherCell(i){return shortOther(otherName(i));}

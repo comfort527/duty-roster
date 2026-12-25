@@ -19,7 +19,6 @@
   --glass-bg:rgb(251 248 239 / .72); --glass-line:rgb(0 0 0 / .14); --glass-blur:saturate(180%) blur(20px);
   --shadow-float:0 10px 30px rgb(0 0 0 / .16),0 1px 4px rgb(0 0 0 / .08);
   --other-preset-1:#2f9fd0; --other-preset-2:#e07a3b; --other-preset-3:#8e5cc4; --other-preset-4:#c94f7c; --other-preset-5:#3aa38f; --other-preset-6:#b08a2e; --other-preset-7:#6b7a8f; --note1:#e6eff4; --note2:#f7eedb;
-  --font-display:"LXGW WenKai TC","PingFang TC","Microsoft JhengHei",serif;
   --font-body:"LXGW WenKai TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --font-data:"IBM Plex Mono","LXGW WenKai TC",ui-monospace,"SFMono-Regular",Menlo,monospace;
 }
