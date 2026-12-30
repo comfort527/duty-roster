@@ -265,7 +265,14 @@ function showHolidayNotice(name,year){
 }
 // 月班表日期上方的縮寫：補假不寫「補」，直接用節日名稱；完整名稱留在滑鼠提示
 const HOL_SHORT={'和平紀念日':'二二八','行憲紀念日':'行憲','國慶日':'國慶','兒童節':'兒童','清明節':'清明','勞動節':'勞動','端午節':'端午','中秋節':'中秋','教師節':'教師','光復節':'光復'};
-const holShort=n=>{const base=n.replace(/補假$/,'');return HOL_SHORT[base]||base;};
+// 春節連假改寫農曆日：大年初一的日期（每年不同），初一到初五的假日顯示「初一」～「初五」
+const LUNAR_NEW_YEAR={2025:[1,29],2026:[2,17],2027:[2,6]};
+function lunarDayLabel(y,m,d){
+  const first=LUNAR_NEW_YEAR[y];if(!first)return '';
+  const n=dayIdx(y,m,d)-dayIdx(y,first[0],first[1]);
+  return n>=0&&n<5?'初'+'一二三四五'[n]:'';
+}
+function holShort(n,y,m,d){const base=n.replace(/補假$/,'');return lunarDayLabel(y,m,d)||HOL_SHORT[base]||base;}
 const ME_KEY='duty-roster-me';
 function localMe(){const v=readStorage(ME_KEY);return v===null?null:+v;}
 let S=migrate(load())||sample();
@@ -391,7 +398,7 @@ function buildRosterHead(){
 }
 function buildDateCell(d){
   const w=wdOf(cur.y,cur.m,d),hn=holName(cur.y,cur.m,d);
-  return '<th class="c-date" scope="row"'+(hn?' title="'+hn+'"':'')+'>'+(hn?'<span class="hn">'+holShort(hn)+'</span>':'')+'<span class="dn">'+d+'</span><span class="dw">'+WD[w]+'</span></th>';
+  return '<th class="c-date" scope="row"'+(hn?' title="'+hn+'"':'')+'>'+(hn?'<span class="hn">'+holShort(hn,cur.y,cur.m,d)+'</span>':'')+'<span class="dn">'+d+'</span><span class="dw">'+WD[w]+'</span></th>';
 }
 function buildShiftCell(p,d){
   const c=getC(p,d),F=getF(p,d),isSel=lastCell&&lastCell.p===p&&lastCell.d===d;
