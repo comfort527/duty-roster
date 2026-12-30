@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <!-- 修改任何 CSS 檔後請更新 ?v= 版本號，讓瀏覽器重新抓新樣式 -->
-<link rel="stylesheet" href="css/tokens.css?v=20261225b">
-<link rel="stylesheet" href="css/base.css?v=20261225b">
-<link rel="stylesheet" href="css/components.css?v=20261225b">
+<link rel="stylesheet" href="css/tokens.css?v=20261230">
+<link rel="stylesheet" href="css/base.css?v=20261230">
+<link rel="stylesheet" href="css/components.css?v=20261230">
 </head>
 <body>
 
@@ -267,11 +267,11 @@ function showHolidayNotice(name,year){
 const HOL_SHORT={'和平紀念日':'二二八','行憲紀念日':'行憲','國慶日':'國慶','兒童節':'兒童','清明節':'清明','勞動節':'勞動','端午節':'端午','中秋節':'中秋','教師節':'教師','光復節':'光復'};
 // 春節連假改寫農曆日：大年初一的日期（每年不同），初一到初五的假日顯示「初一」～「初五」
 const LUNAR_NEW_YEAR={2025:[1,29],2026:[2,17],2027:[2,6]};
-function lunarDayLabel(y,m,d){
-  const first=LUNAR_NEW_YEAR[y];if(!first)return '';
-  const n=dayIdx(y,m,d)-dayIdx(y,first[0],first[1]);
-  return n>=0&&n<5?'初'+'一二三四五'[n]:'';
-}
+// 這一天距離大年初一幾天（除夕是 -1、初一是 0）；沒有資料的年份回傳 null
+function lunarOffset(y,m,d){const first=LUNAR_NEW_YEAR[y];return first?dayIdx(y,m,d)-dayIdx(y,first[0],first[1]):null;}
+function lunarDayLabel(y,m,d){const n=lunarOffset(y,m,d);return n!==null&&n>=0&&n<5?'初'+'一二三四五'[n]:'';}
+// 除夕到初五整段用紅色框線：cny 是這幾天，cny-before 是除夕的前一天（它的下緣就是這一段的上緣）
+function cnyRowClass(y,m,d){const n=lunarOffset(y,m,d);return n===null?'':n>=-1&&n<5?'cny ':n===-2?'cny-before ':'';}
 function holShort(n,y,m,d){const base=n.replace(/補假$/,'');return lunarDayLabel(y,m,d)||HOL_SHORT[base]||base;}
 const ME_KEY='duty-roster-me';
 function localMe(){const v=readStorage(ME_KEY);return v===null?null:+v;}
@@ -410,7 +410,7 @@ function buildNoteCell(c,i,d,notes){
 }
 function buildDayRow(d,notes){
   const w=wdOf(cur.y,cur.m,d),isToday=ds(cur.y,cur.m,d)===TODAY,hn=holName(cur.y,cur.m,d);
-  return '<tr data-d="'+d+'" class="'+(w>=5?'we ':'')+(w===6?'week-end ':'')+(isToday?'today ':'')+(hn?'hol':'')+'">'+buildDateCell(d)+buildDutyCell(d)+
+  return '<tr data-d="'+d+'" class="'+(w>=5?'we ':'')+(w===6?'week-end ':'')+cnyRowClass(cur.y,cur.m,d)+(isToday?'today ':'')+(hn?'hol':'')+'">'+buildDateCell(d)+buildDutyCell(d)+
     S.people.map((_,p)=>buildShiftCell(p,d)).join('')+
     NOTE_COLS.map((c,i)=>buildNoteCell(c,i,d,notes)).join('')+'</tr>';
 }
